@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mariana Marques Studio Pilates | Sistema Premium de Check-in</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo-image-container">
+                        <img src="img/pilates-logo.jpg" alt="Mariana Marques Studio Pilates" class="logo-image">
+                    </div>
+                    <div class="logo-text">
+                        <div class="logo-name">Mariana Marques</div>
+                        <div class="logo-studio">STUDIO PILATES</div>
+                        <p class="logo-subtitle">Sistema automatizado de check-in para Well Hub e TotalPass</p>
+                    </div>
+                </div>
+                
+                <div class="integration-status">
+                    <div class="status-badge disconnected" id="wellhubIntegrationStatus">
+                        <i class="fas fa-plug"></i>
+                        <div class="status-text">
+                            <span class="platform">Well Hub</span>
+                            <span class="status">Não conectado</span>
+                        </div>
+                    </div>
+                    <div class="status-badge disconnected" id="totalpassIntegrationStatus">
+                        <i class="fas fa-plug"></i>
+                        <div class="status-text">
+                            <span class="platform">TotalPass</span>
+                            <span class="status">Não conectado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="setup-section">
+            <div class="section-header">
+                <i class="fas fa-cogs"></i>
+                <h3>Configuração Inicial do Sistema</h3>
+            </div>
+            <p class="section-subtitle">Antes de começar a usar, é necessário conectar suas contas do Well Hub e TotalPass. Os alunos serão importados automaticamente.</p>
+            
+            <div class="setup-steps">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h4>Conectar Well Hub</h4>
+                    <p>Clique no botão abaixo para conectar sua conta do Well Hub. Será necessário fazer login uma única vez.</p>
+                    <button class="btn btn-primary btn-sm" id="connectWellHubBtn">
+                        <i class="fas fa-link"></i> Conectar Well Hub
+                    </button>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h4>Conectar TotalPass</h4>
+                    <p>Clique no botão abaixo para conectar sua conta do TotalPass. Também será necessário apenas uma vez.</p>
+                    <button class="btn btn-secondary btn-sm" id="connectTotalPassBtn">
+                        <i class="fas fa-link"></i> Conectar TotalPass
+                    </button>
+                </div>
+                
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h4>Começar a usar</h4>
+                    <p>Após conectar as plataformas, os alunos serão carregados automaticamente e você poderá realizar check-ins.</p>
+                    <button class="btn btn-success btn-sm" id="refreshStudentsBtn">
+                        <i class="fas fa-sync-alt"></i> Atualizar Lista de Alunos
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-success" id="successAlert">
+            <i class="fas fa-check-circle"></i> <span id="successMessage">Check-in realizado com sucesso!</span>
+        </div>
+        
+        <div class="alert alert-error" id="errorAlert">
+            <i class="fas fa-exclamation-circle"></i> <span id="errorMessage">Ocorreu um erro ao processar o check-in.</span>
+        </div>
+        
+        <div class="alert alert-info" id="infoAlert">
+            <i class="fas fa-info-circle"></i> <span id="infoMessage">Conecte suas contas para começar a usar o sistema.</span>
+        </div>
+        
+        <div class="auto-checkin-toggle">
+            <div class="toggle-content">
+                <i class="fas fa-robot"></i>
+                <div class="toggle-text">
+                    <h3>Modo Automático de Check-in</h3>
+                    <p>Ative para processar check-ins automaticamente sem intervenção manual</p>
+                </div>
+            </div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="autoCheckinToggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        
+        <div class="dashboard">
+            <div class="platform-card wellhub">
+                <div class="card-header">
+                    <div class="platform-title">
+                        <i class="fas fa-dumbbell"></i>
+                        <h2>Well Hub</h2>
+                    </div>
+                    <span class="platform-status status-pending" id="wellhubStatus">Aguardando conexão</span>
+                </div>
+                <div class="card-body">
+                    <div class="checkin-form" id="wellhubForm">
+                        <div class="form-group">
+                            <label for="wellhubStudent">
+                                Aluno 
+                                <span id="wellhubStudentCount" class="student-count">(0 alunos)</span>
+                            </label>
+                            <select id="wellhubStudent" class="form-control" disabled>
+                                <option value="">Conecte o Well Hub para carregar alunos</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="wellhubClass">Aula</label>
+                            <select id="wellhubClass" class="form-control">
+                                <option value="">Selecione uma aula</option>
+                                <option value="Pilates Mat (10:00)">Pilates Mat - 10:00</option>
+                                <option value="Pilates Reformer (14:00)">Pilates Reformer - 14:00</option>
+                                <option value="Pilates Avançado (18:00)">Pilates Avançado - 18:00</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="wellhubCheckinBtn" disabled>
+                            <i class="fas fa-check"></i> Realizar Check-in
+                        </button>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="wellhubToday">0</h3>
+                            <p>Check-ins hoje</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="wellhubWeek">0</h3>
+                            <p>Esta semana</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="wellhubMonth">0</h3>
+                            <p>Este mês</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="platform-card totalpass">
+                <div class="card-header">
+                    <div class="platform-title">
+                        <i class="fas fa-id-card"></i>
+                        <h2>TotalPass</h2>
+                    </div>
+                    <span class="platform-status status-pending" id="totalpassStatus">Aguardando conexão</span>
+                </div>
+                <div class="card-body">
+                    <div class="checkin-form" id="totalpassForm">
+                        <div class="form-group">
+                            <label for="totalpassStudent">
+                                Aluno 
+                                <span id="totalpassStudentCount" class="student-count">(0 alunos)</span>
+                            </label>
+                            <select id="totalpassStudent" class="form-control" disabled>
+                                <option value="">Conecte o TotalPass para carregar alunos</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="totalpassClass">Aula</label>
+                            <select id="totalpassClass" class="form-control">
+                                <option value="">Selecione uma aula</option>
+                                <option value="Pilates Iniciante (09:00)">Pilates Iniciante - 09:00</option>
+                                <option value="Pilates Intermediário (16:00)">Pilates Intermediário - 16:00</option>
+                                <option value="Pilates com Acessórios (19:00)">Pilates com Acessórios - 19:00</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-secondary" id="totalpassCheckinBtn" disabled>
+                            <i class="fas fa-check"></i> Realizar Check-in
+                        </button>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="totalpassToday">0</h3>
+                            <p>Check-ins hoje</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="totalpassWeek">0</h3>
+                            <p>Esta semana</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="totalpassMonth">0</h3>
+                            <p>Este mês</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history-section">
+            <div class="history-header">
+                <h2><i class="fas fa-history"></i> Histórico de Check-ins</h2>
+                <div class="last-update" id="lastUpdate">Última atualização: --:--:--</div>
+            </div>
+            
+            <div class="history-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Plataforma</th>
+                            <th>Aula</th>
+                            <th>Horário</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="checkinHistory">
+                        <tr>
+                            <td colspan="5" class="no-data">
+                                <i class="fas fa-inbox"></i>
+                                <p>Nenhum check-in realizado ainda.<br>Conecte as plataformas e comece a usar o sistema.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>Sistema de Check-in Automatizado para Pilates &copy; <span id="currentYear"></span> | Integração Well Hub e TotalPass</p>
+            <p>Sistema realizado: <span class="highlight">Indesign Studio Pro</span></p>
+        </div>
+    </footer>
+    
+    <!-- Modal de Configuração de Integração -->
+    <div class="modal" id="integrationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-link"></i> Configurar Integração</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="integration-form">
+                    <div class="form-group">
+                        <label for="apiKey">Chave da API</label>
+                        <input type="text" id="apiKey" class="form-control" placeholder="Insira a chave da API fornecida pela plataforma">
+                    </div>
+                    <div class="form-group">
+                        <label for="apiSecret">Segredo da API</label>
+                        <input type="password" id="apiSecret" class="form-control" placeholder="Insira o segredo da API">
+                    </div>
+                    <div class="form-group">
+                        <label for="studioId">ID do Estúdio</label>
+                        <input type="text" id="studioId" class="form-control" placeholder="ID do seu estúdio na plataforma">
+                    </div>
+                    <button class="btn btn-success" id="saveIntegrationBtn">
+                        <i class="fas fa-save"></i> Salvar e Conectar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/main.js"></script>
+</body>
+</html>
